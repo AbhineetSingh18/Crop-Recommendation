@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AgroMind — AI Crop Advisor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Nunito:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="dark">
+
+    <!-- Grain overlay -->
+    <div class="grain"></div>
+
+    <!-- Mobile overlay -->
+    <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+    <div class="app">
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-icon">🌿</div>
+                <span>AgroMind</span>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button class="nav-btn active" data-section="dashboard">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                        <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                        <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                        <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                    </svg>
+                    Dashboard
+                </button>
+                <button class="nav-btn" data-section="results">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2a10 10 0 1 0 10 10" />
+                        <path d="M12 6v6l4 2" />
+                    </svg>
+                    Results
+                </button>
+                <button class="nav-btn" data-section="tips">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                    Crop Tips
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="theme-toggle" id="themeToggle" onclick="toggleTheme()">
+                    <div class="toggle-track">
+                        <span class="toggle-icon sun">☀️</span>
+                        <span class="toggle-icon moon">🌙</span>
+                        <div class="toggle-thumb"></div>
+                    </div>
+                    <span>Light Mode</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main -->
+        <main class="main">
+
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button title="openSidebar" class="hamburger" id="hamburger" onclick="openSidebar()">
+                        <span></span><span></span><span></span>
+                    </button>
+                    <div class="page-title">
+                        <h1>Crop Advisor</h1>
+                        <p>Enter soil & climate data to get your recommendation</p>
+                    </div>
+                </div>
+                <button class="location-btn" onclick="useLocation()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3" />
+                        <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+                        <circle cx="12" cy="12" r="9" />
+                    </svg>
+                    <span>Use My Location</span>
+                </button>
+            </header>
+
+            <!-- Weather bar (auto-filled) -->
+            <div class="weather-bar" id="weatherBar" style="display:none">
+                <div class="weather-item"><span class="w-label">📍 Location</span><span class="w-val"
+                        id="w-loc">—</span></div>
+                <div class="weather-item"><span class="w-label">🌡 Temp</span><span class="w-val" id="w-temp">—</span>
+                </div>
+                <div class="weather-item"><span class="w-label">💧 Humidity</span><span class="w-val"
+                        id="w-hum">—</span></div>
+                <div class="weather-item"><span class="w-label">🌧 Rainfall</span><span class="w-val"
+                        id="w-rain">—</span></div>
+            </div>
+
+            <!-- Input Card -->
+            <section class="card" id="section-dashboard">
+                <div class="card-header">
+                    <h3>Soil Parameters</h3>
+                    <span class="badge">NPK + pH</span>
+                </div>
+                <div class="form-grid soil-grid">
+                    <div class="input-group">
+                        <label>Nitrogen (N) <span class="unit">kg/ha</span></label>
+                        <input type="number" id="N" placeholder="0 – 140" min="0" max="140">
+                    </div>
+                    <div class="input-group">
+                        <label>Phosphorus (P) <span class="unit">kg/ha</span></label>
+                        <input type="number" id="P" placeholder="5 – 145" min="0" max="145">
+                    </div>
+                    <div class="input-group">
+                        <label>Potassium (K) <span class="unit">kg/ha</span></label>
+                        <input type="number" id="K" placeholder="5 – 205" min="0" max="205">
+                    </div>
+                    <div class="input-group">
+                        <label>Soil pH</label>
+                        <input type="number" step="0.1" id="ph" placeholder="3.5 – 9.5" min="3.5" max="9.5">
+                    </div>
+                </div>
+
+                <div class="divider"><span>Climate Conditions</span></div>
+
+                <div class="form-grid climate-grid">
+                    <div class="input-group">
+                        <label>Temperature <span class="unit">°C</span></label>
+                        <input type="number" id="temp" placeholder="8 – 43" min="8" max="43">
+                    </div>
+                    <div class="input-group">
+                        <label>Humidity <span class="unit">%</span></label>
+                        <input type="number" id="humidity" placeholder="14 – 99" min="0" max="100">
+                    </div>
+                    <div class="input-group">
+                        <label>Rainfall <span class="unit">mm</span></label>
+                        <input type="number" id="rainfall" placeholder="20 – 298" min="0">
+                    </div>
+                </div>
+
+                <button class="primary-btn" onclick="recommend()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 12l2 2 4-4" />
+                        <path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />
+                    </svg>
+                    Analyse & Recommend
+                </button>
+            </section>
+
+            <!-- Result -->
+            <section class="result-card hidden" id="section-results">
+                <div id="result-inner">
+                    <p class="placeholder-text">Results will appear here after analysis</p>
+                </div>
+            </section>
+
+            <!-- Tips -->
+            <section class="tips-section hidden" id="section-tips">
+                <h3 class="tips-title">🌾 General Farming Tips</h3>
+                <div class="tips-grid">
+                    <div class="tip-card">
+                        <div class="tip-icon">🧪</div>
+                        <h4>Soil Testing</h4>
+                        <p>Test your soil every 2–3 years to maintain optimal NPK balance and adjust fertilizer plans
+                            accordingly.</p>
+                    </div>
+                    <div class="tip-card">
+                        <div class="tip-icon">💧</div>
+                        <h4>Irrigation</h4>
+                        <p>Adopt drip irrigation to reduce water use by up to 50% while improving root-zone moisture
+                            retention.</p>
+                    </div>
+                    <div class="tip-card">
+                        <div class="tip-icon">🌱</div>
+                        <h4>Crop Rotation</h4>
+                        <p>Rotate legumes and cereals to naturally restore nitrogen levels and break pest cycles every
+                            season.</p>
+                    </div>
+                    <div class="tip-card">
+                        <div class="tip-icon">🌤</div>
+                        <h4>Climate Monitoring</h4>
+                        <p>Track weekly rainfall and temperature shifts. Adjust sowing dates based on 10-day forecasts.
+                        </p>
+                    </div>
+                    <div class="tip-card">
+                        <div class="tip-icon">🐛</div>
+                        <h4>Pest Management</h4>
+                        <p>Introduce integrated pest management (IPM) before resorting to pesticides — safer and more
+                            cost-effective.</p>
+                    </div>
+                    <div class="tip-card">
+                        <div class="tip-icon">📊</div>
+                        <h4>Yield Records</h4>
+                        <p>Keep seasonal logs of inputs vs outputs. Data-driven farming consistently outperforms
+                            intuition alone.</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Toast notification -->
+    <div class="toast" id="toast"></div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
